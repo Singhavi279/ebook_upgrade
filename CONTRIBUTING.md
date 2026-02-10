@@ -1,36 +1,36 @@
-# PDF Flipbook UI Design - Technical Handout for Contributors
+# PDF Flipbook UI - Developer Documentation
 
-Welcome to the **PDF Flipbook UI Design** project! This document provides a comprehensive technical overview for contributors, covering the project structure, technology stack, architecture patterns, and development guidelines.
+A comprehensive guide to the PDF Flipbook UI architecture, design system, and development patterns.
 
 ---
 
 ## 📋 Table of Contents
 
-- [Project Overview](#project-overview)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Architecture Overview](#architecture-overview)
-- [Component Breakdown](#component-breakdown)
-- [Styling System](#styling-system)
-- [Development Setup](#development-setup)
-- [Development Guidelines](#development-guidelines)
-- [Key Patterns & Conventions](#key-patterns--conventions)
-- [Attributions](#attributions)
+1. [Project Overview](#project-overview)
+2. [Technology Stack](#technology-stack)
+3. [Project Structure](#project-structure)
+4. [Design System](#design-system)
+5. [Component Architecture](#component-architecture)
+6. [State Management](#state-management)
+7. [Data Flow](#data-flow)
+8. [Responsive Design Strategy](#responsive-design-strategy)
+9. [Development Guidelines](#development-guidelines)
+10. [Authentication Flow](#authentication-flow)
 
 ---
 
 ## 🎯 Project Overview
 
-This project is a **PDF Flipbook UI** - an interactive digital book viewer that simulates the page-flipping experience of physical books. It was originally designed in [Figma](https://www.figma.com/design/e0kFTb0PmILXW3QPOo3mBI/PDF-Flipbook-UI-Design) and converted into a fully functional React application.
+An **interactive PDF flipbook viewer** with ebook details page, featuring a paywall-style login system, WhatsApp sharing, and responsive design optimized for mobile-first experiences.
 
 ### Key Features
 
-- 📖 **Dual/Single Page Mode** - Toggle between viewing one or two pages at a time
-- 🔍 **Zoom Controls** - Zoom in/out and fit-to-screen functionality
-- 📑 **Thumbnail Sidebar** - Quick navigation via page thumbnails
-- 🔐 **Access Control** - Login-gated content after page 3
-- 📱 **Responsive Design** - Works across different screen sizes
-- 🎉 **Visual Effects** - Confetti animation on successful login
+- 📖 **Dual/Single Page Flipbook** - Magazine-style page turning
+- 🎨 **Ebook Details Page** - Hero section, carousel, summary, and metadata
+- 🔐 **Paywall Login System** - 3-step authentication flow (value prop → phone → OTP)
+- 📱 **Mobile-First Responsive** - Optimized for all screen sizes
+- 🌐 **Social Sharing** - WhatsApp integration with Open Graph tags
+- 🎨 **Premium Design** - Dark green gradients, 3D effects, glassmorphism
 - 📊 **SEO Optimized** - Comprehensive meta tags and structured data
 
 ---
@@ -40,27 +40,20 @@ This project is a **PDF Flipbook UI** - an interactive digital book viewer that 
 | Technology | Version | Purpose |
 |------------|---------|---------|
 | **React** | ^18.3.1 | UI Framework |
-| **Vite** | 6.3.5 | Build tool & dev server (with SWC) |
-| **TypeScript** | - | Type safety (inferred from `.tsx` files) |
-| **Tailwind CSS** | v4.1.3 | Utility-first CSS framework |
-| **Radix UI** | Various | Accessible, unstyled UI primitives |
-| **shadcn/ui** | - | Pre-built Radix-based UI components |
+| **Vite** | 6.3.5 | Build tool with SWC for fast dev/build |
+| **TypeScript** | - | Type safety (`.tsx` files) |
+| **Radix UI** | Various | Accessible UI primitives |
 | **Lucide React** | ^0.487.0 | Icon library |
-| **class-variance-authority** | ^0.7.1 | Component variant management |
-| **tailwind-merge** | * | Tailwind class deduplication |
-| **clsx** | * | Conditional class names |
+| **Framer Motion** | - | Animations (`motion` package) |
+| **class-variance-authority** | ^0.7.1 | Component variants |
+| **clsx** + **tailwind-merge** | * | Conditional classnames |
 
-### Other Notable Libraries
+### Additional Libraries
 
-- **Motion** - Animation library
-- **Recharts** - Chart components
-- **React Hook Form** - Form handling
+- **Embla Carousel** - Ebook suggestions carousel
+- **React Hook Form** - Form validation
 - **Sonner** - Toast notifications
-- **Vaul** - Drawer component
-- **Embla Carousel** - Carousel functionality
-- **React Day Picker** - Date selection
-- **React Resizable Panels** - Resizable layouts
-- **next-themes** - Theme management
+- **Vaul** - Bottom sheet/drawer
 
 ---
 
@@ -68,456 +61,798 @@ This project is a **PDF Flipbook UI** - an interactive digital book viewer that 
 
 ```
 PDF Flipbook UI Design/
-├── index.html              # Entry HTML file
-├── package.json            # Dependencies & scripts
-├── vite.config.ts          # Vite configuration
-├── README.md               # Basic project readme
-├── CONTRIBUTING.md         # This file
+├── index.html                 # Entry point with Open Graph meta tags
+├── package.json               # Dependencies & scripts
+├── vite.config.ts             # Vite config (outDir: 'build')
+├── vercel.json                # Vercel deployment config
 │
 └── src/
-    ├── main.tsx            # Application entry point
-    ├── App.tsx             # Root component with state management
-    ├── index.css           # Tailwind CSS v4 compiled styles
-    ├── Attributions.md     # License attributions
+    ├── main.tsx               # React entry point
+    ├── App.tsx                # Root component with global state
+    ├── index.css              # Compiled styles (Tailwind-like)
     │
-    ├── styles/
-    │   └── globals.css     # Global custom styles
+    ├── hooks/
+    │   └── useResponsive.ts   # Custom responsive breakpoint hook
     │
     └── components/
-        ├── bookData.ts            # Book content data
-        ├── FlipbookViewer.tsx     # Main viewer container
-        ├── PageSpread.tsx         # Page display component
-        ├── ThumbnailSidebar.tsx   # Sidebar navigation
-        ├── BottomToolbar.tsx      # Toolbar with controls
-        ├── ControlPanel.tsx       # Extended controls overlay
-        ├── EbookInfoPanel.tsx     # Ebook information panel
-        ├── EbookMetadata.tsx      # SEO metadata component
-        ├── LoginModal.tsx         # Authentication modal
-        ├── ConfettiEffect.tsx     # Celebration animation
+        ├── bookData.ts             # Static ebook content data
         │
-        ├── figma/                 # Figma-specific components
-        │   └── ...
+        ├── EbookDetailsView.tsx    # Ebook landing page component
+        ├── FlipbookViewer.tsx      # Main flipbook container
+        ├── PageSpread.tsx          # Page rendering logic
+        ├── ThumbnailSidebar.tsx    # Thumbnail navigation
+        ├── BottomToolbar.tsx       # Flipbook controls
+        ├── ControlPanel.tsx        # Extended options overlay
+        ├── LoginModal.tsx          # 3-step authentication UI
+        ├── ConfettiEffect.tsx      # Success celebration
+        ├── EbookInfoPanel.tsx      # Info popover
         │
-        └── ui/                    # shadcn/ui component library
-            ├── utils.ts           # cn() utility function
+        └── ui/                     # Reusable UI components
+            ├── utils.ts            # cn() utility
             ├── button.tsx
             ├── dialog.tsx
             ├── input.tsx
-            ├── card.tsx
-            ├── scroll-area.tsx
-            ├── tooltip.tsx
-            ├── use-mobile.ts      # Mobile detection hook
-            └── ... (48 UI components)
+            └── ... (48 components)
 ```
 
 ---
 
-## 🏗 Architecture Overview
+## 🎨 Design System
+
+### Color Palette
+
+The app uses a **dark green health/wellness theme** with premium accents:
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| **Primary Dark Green** | `#0a1f0f` | Main background gradients |
+| **Deep Green** | `#051208` | Gradient midpoint |
+| **Forest Green** | `#1e7145` | Primary CTA buttons (Preview, Continue Reading) |
+| **WhatsApp Green** | `#25D366` | Share button |
+| **Golden Accent** | `#d4a04a` | Premium buttons (Login, etc.) |
+| **Text Primary** | `white` | Headings and body text |
+| **Text Secondary** | `rgba(255,255,255,0.7)` | Subtitles and less prominent text |
+| **Text Subtle** | `rgba(255,255,255,0.5)` | Ebook titles below previews |
+
+### Typography
+
+| Element | Font Weight | Size (Mobile / Desktop) |
+|---------|-------------|-------------------------|
+| **Page Title (H1)** | 700 | 24px / 28px |
+| **Section Headings (H2)** | 700 | 20px / 24px |
+| **Ebook Title (Hero)** | 500 | 16px / 18px |
+| **Body Text** | 400-500 | 14px / 15px |
+| **Buttons** | 600-700 | 15px / 16px |
+| **Subtle Labels** | 400 | 13px / 14px |
+
+### Spacing Scale
+
+Uses a consistent spacing system:
+- **Micro**: 8px, 12px (gaps, padding)
+- **Small**: 16px, 20px, 24px (section spacing)
+- **Medium**: 32px, 40px (hero padding)
+- **Large**: 60px, 80px (page padding)
+
+### Border Radius
+
+- **Buttons**: 8px-12px (modern, approachable)
+- **Cards**: 12px-16px
+- **Images**: 8px (ebook covers)
+
+### Shadows
+
+Layered shadows for depth:
+```css
+/* 3D Ebook Cover Effect */
+box-shadow: 
+  0 25px 60px rgba(0, 0, 0, 0.7),       /* Deep shadow */
+  0 10px 30px rgba(16, 185, 129, 0.15), /* Green glow mid */
+  0 5px 15px rgba(16, 185, 129, 0.1),   /* Green glow inner */
+  0 0 0 1px rgba(255,255,255,0.1);      /* Subtle border */
+
+/* Premium Button Shadow */
+box-shadow: 0 4px 12px rgba(30, 113, 69, 0.3);
+```
+
+### Effects
+
+1. **3D Transform** - Ebook cover lift
+   ```css
+   transform: perspective(1000px) translateY(-8px) rotateX(2deg);
+   ```
+
+2. **Glassmorphism** - Navbar/modals
+   ```css
+   background: rgba(10, 31, 15, 0.95);
+   backdrop-filter: blur(12px);
+   ```
+
+3. **Gradient Backgrounds**
+   ```css
+   background: linear-gradient(to bottom, #0a1f0f, #051208, #020a05);
+   ```
+
+---
+
+## 🏗 Component Architecture
 
 ### Component Hierarchy
 
 ```
-App
-├── EbookMetadata          (SEO & structured data)
-├── FlipbookViewer         (Main container)
-│   ├── ThumbnailSidebar   (Page navigation)
-│   ├── PageSpread         (Content display)
-│   ├── ControlPanel       (Extended options)
-│   ├── BottomToolbar      (Navigation controls)
-│   └── EbookInfoPanel     (About modal)
-├── LoginModal             (Authentication)
-└── ConfettiEffect         (Celebration)
+App (Global State)
+│
+├── EbookDetailsView               # Landing Page (Closed State)
+│   ├── Navbar (fixed)
+│   │   ├── Back Button
+│   │   └── WhatsApp Share Button
+│   │
+│   ├── Hero Section
+│   │   ├── 3D Ebook Cover
+│   │   ├── Title (subtle, below cover)
+│   │   ├── Subtitle (Publisher · Date)
+│   │   └── Preview Button (green CTA)
+│   │
+│   ├── Discover Other Ebooks
+│   │   └── Horizontal Carousel
+│   │
+│   ├── In This Ebook (Summary)
+│   └── About Section (Metadata)
+│
+└── FlipbookViewer                 # Open Flipbook (Reading State)
+    ├── ThumbnailSidebar
+    │   ├── Desktop: Always visible
+    │   └── Mobile: Overlay drawer
+    │
+    ├── Top Bar
+    │   ├── Menu Button (mobile)
+    │   ├── Close Button
+    │   ├── WhatsApp Share Icon
+    │   └── Download Icon
+    │
+    ├── Page Spread Area
+    │   ├── PageSpread (Single or Dual)
+    │   └── Ebook Title (below, subtle)
+    │
+    ├── BottomToolbar
+    │   ├── Page Navigation
+    │   ├── Zoom Controls
+    │   ├── Grid Toggle
+    │   └── More Options
+    │
+    ├── ControlPanel (Overlay)
+    └── LoginModal (Overlay)
+        ├── Step 1: Value Proposition
+        ├── Step 2: Phone Input
+        └── Step 3: OTP Verification
 ```
 
-### State Management
+### Key Components
 
-State is managed using React's built-in `useState` hook at the `App` component level and passed down via props. Key state includes:
+#### `App.tsx` - State Container
 
-| State | Type | Description |
-|-------|------|-------------|
-| `isLoggedIn` | `boolean` | User authentication status |
-| `showLoginModal` | `boolean` | Login modal visibility |
-| `isOpen` | `boolean` | Flipbook open/closed state |
-| `showConfetti` | `boolean` | Confetti effect trigger |
-| `currentPage` | `number` | Current page index |
-| `zoom` | `number` | Zoom level (50-200%) |
-| `isSinglePageMode` | `boolean` | Single vs dual page view |
-| `soundEnabled` | `boolean` | Sound effects toggle |
-| `showGrid` | `boolean` | Grid overlay toggle |
-| `showInfoPanel` | `boolean` | Info panel visibility |
+**Responsibilities:**
+- Global state management (authentication, modals)
+- Route control (details page <-> flipbook)
+- Confetti trigger on successful login
 
-### Data Flow
-
-```
-bookData.ts (content) ──┐
-                        │
-App.tsx (state) ────────┼──> FlipbookViewer ──> PageSpread
-                        │         │
-        Props: isLoggedIn,        ├──> ThumbnailSidebar
-        onClose,                  │
-        onLoginRequired           ├──> BottomToolbar
-                                  │
-                                  └──> ControlPanel
-```
-
----
-
-## 🧩 Component Breakdown
-
-### Core Components
-
-#### `App.tsx`
-**Root component** managing global application state including authentication, modal visibility, and confetti effects.
-
+**Key State:**
 ```typescript
-// Key handlers:
-handleLogin(email, password)      // Authenticate user
-handleLoginRequired()             // Show login modal
+const [isLoggedIn, setIsLoggedIn] = useState(false);
+const [showLoginModal, setShowLoginModal] = useState(false);
+const [isOpen, setIsOpen] = useState(false);  // Flipbook open state
+const [showConfetti, setShowConfetti] = useState(false);
 ```
 
-#### `FlipbookViewer.tsx`
-**Main container** for the flipbook experience. Manages:
+#### `EbookDetailsView.tsx` - Landing Page
+
+**Responsibilities:**
+- Display ebook information and preview
+- Hero section with 3D cover
+- Social sharing integration
+- Dark green gradient theming
+
+**Props:**
+```typescript
+interface EbookDetailsViewProps {
+  onOpenEbook: () => void;  // Open flipbook viewer
+}
+```
+
+**Key Features:**
+- Responsive hero layout (mobile stacked, desktop centered)
+- Horizontal carousel with touch support
+- WhatsApp share with pre-filled text
+
+#### `FlipbookViewer.tsx` - Reading Experience
+
+**Responsibilities:**
 - Page navigation state
 - Zoom controls
-- View mode (single/dual)
-- Sound and grid toggles
+- Single/dual page mode
+- Access control (pages 0-2 free, 3+ requires login)
 
+**Props:**
 ```typescript
 interface FlipbookViewerProps {
   isLoggedIn: boolean;
   onClose: () => void;
   onLoginRequired: () => void;
+  onShowEbookDetails: () => void;
 }
 ```
 
-#### `PageSpread.tsx`
-**Content display component** rendering either one or two pages based on the view mode.
-
-#### `ThumbnailSidebar.tsx`
-**Navigation sidebar** with page previews. Enforces access restrictions on pages beyond page 3 for non-authenticated users.
-
-#### `BottomToolbar.tsx`
-**Control bar** at the bottom of the viewer. Includes:
-- Page navigation (prev/next)
-- Zoom controls (in/out/fit)
-- Grid toggle
-- Share functionality
-- More options menu
-
-#### `LoginModal.tsx`
-**Authentication modal** for user login. Currently uses mock authentication.
-
-#### `EbookMetadata.tsx`
-**SEO component** that dynamically injects:
-- Meta description and keywords
-- Open Graph tags
-- Twitter Card tags
-- JSON-LD structured data
-
-### UI Components (`src/components/ui/`)
-
-Pre-built [shadcn/ui](https://ui.shadcn.com/) components based on Radix UI primitives. All components follow these patterns:
-
-- Use `class-variance-authority` for variants
-- Accept `className` prop for customization
-- Export with `data-slot` attributes for styling hooks
-
-**Key utility:**
+**State:**
 ```typescript
-// src/components/ui/utils.ts
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+const [currentPage, setCurrentPage] = useState(0);
+const [zoom, setZoom] = useState(100);
+const [isSinglePageMode, setSinglePageMode] = useState(false);
+const [showSidebar, setShowSidebar] = useState(false);
+```
+
+#### `LoginModal.tsx` - Authentication UI
+
+**Responsibilities:**
+- 3-step login flow
+- Phone number validation
+- OTP input (6 digits)
+- Success state with "Continue Reading" CTA
+
+**State Flow:**
+```
+Step 1 (intro) 
+  → User sees value props
+  → Clicks "Get Started"
+  
+Step 2 (phone)
+  → User enters 10-digit phone
+  → Clicks "Send OTP"
+  
+Step 3 (otp)
+  → User enters 6-digit OTP
+  → Mock validation (any 6 digits)
+  → Success state appears
+  → User clicks "Continue Reading"
+```
+
+**Design:**
+- **Mobile**: Bottom sheet (slides up)
+- **Desktop**: Centered modal
+- **Dark theme** with golden CTAs
+- **Ebook cover visual** for brand consistency
+
+#### `PageSpread.tsx` - Content Display
+
+**Responsibilities:**
+- Render single or dual pages
+- Apply zoom level
+- Show grid overlay (optional)
+- Handle paywall blur for non-authenticated users
+
+**Logic:**
+```typescript
+// Single page mode or mobile
+if (isSinglePageMode || isMobile) {
+  return <Page page={currentPage} />;
 }
+
+// Dual page mode
+return (
+  <>
+    <Page page={currentPage} />
+    <Page page={currentPage + 1} />
+  </>
+);
 ```
 
 ---
 
-## 🎨 Styling System
+## 🔄 State Management
 
-### Tailwind CSS v4
+### Top-Level State (`App.tsx`)
 
-This project uses **Tailwind CSS v4.1.3** with the new CSS-first configuration. Styles are pre-compiled in `src/index.css`.
+| State Variable | Type | Default | Description |
+|----------------|------|---------|-------------|
+| `isLoggedIn` | `boolean` | `false` | User authentication status |
+| `showLoginModal` | `boolean` | `false` | Login modal visibility |
+| `isOpen` | `boolean` | `false` | Flipbook viewer open/closed |
+| `showConfetti` | `boolean` | `false` | Celebration effect trigger |
 
-#### CSS Layers
+### Flipbook State (`FlipbookViewer.tsx`)
 
-```css
-@layer properties { /* CSS custom properties fallbacks */ }
-@layer theme { /* Design tokens */ }
-@layer base { /* Reset & base styles */ }
-@layer utilities { /* Utility classes */ }
+| State Variable | Type | Default | Description |
+|----------------|------|---------|-------------|
+| `currentPage` | `number` | `0` | Active page index (0-based) |
+| `zoom` | `number` | `100` | Zoom level (50-200) |
+| `isSinglePageMode` | `boolean` | `false` | Single vs dual page view |
+| `soundEnabled` | `boolean` | `false` | Page flip sound toggle |
+| `showGrid` | `boolean` | `false` | Grid overlay toggle |
+| `showControlPanel` | `boolean` | `false` | Extended controls visibility |
+| `showSidebar` | `boolean` | `false` | Thumbnail sidebar (mobile) |
+
+### Login State (`LoginModal.tsx`)
+
+| State Variable | Type | Default | Description |
+|----------------|------|---------|-------------|
+| `step` | `'intro' \| 'phone' \| 'otp' \| 'success'` | `'intro'` | Current login step |
+| `phoneNumber` | `string` | `''` | User's 10-digit phone |
+| `otp` | `string` | `''` | 6-digit OTP code |
+| `isLoading` | `boolean` | `false` | Loading state during validation |
+
+---
+
+## 📊 Data Flow
+
+### 1. Initial Load
+
+```
+User visits page
+  ↓
+App.tsx renders
+  ↓
+EbookDetailsView shown (isOpen = false)
+  ↓
+bookData.ts provides ebook metadata
+  ↓
+Hero section displays cover + info
 ```
 
-#### Design Tokens (Theme)
+### 2. Opening Flipbook
 
-Key CSS variables defined in `:root`:
-
-```css
---color-green-600: oklch(.627 .194 149.214);
---color-green-900: oklch(.393 .095 152.535);
---color-slate-900: oklch(.208 .042 265.755);
---spacing: 0.25rem;
---radius-2xl: 1rem;
---text-sm: 0.875rem;
---font-weight-medium: 500;
+```
+User clicks "Preview" button
+  ↓
+onOpenEbook() called in App.tsx
+  ↓
+setIsOpen(true)
+  ↓
+FlipbookViewer mounts
+  ↓
+Pages 0-2 visible (free content)
 ```
 
-### Color Palette
+### 3. Login Required
 
-The primary color scheme uses **green** tones with slate accents:
+```
+User tries to navigate to page 3+
+  ↓
+handlePageChange() in FlipbookViewer
+  ↓
+if (page >= 3 && !isLoggedIn)
+  ↓
+onLoginRequired() → App sets showLoginModal = true
+  ↓
+LoginModal appears (step: 'intro')
+  ↓
+User completes 3-step flow
+  ↓
+onLoginSuccess() → App sets isLoggedIn = true, showConfetti = true
+  ↓
+User can now access all pages
+```
 
-| Color | Usage |
-|-------|-------|
-| `green-950` | Primary background |
-| `green-900` | Secondary background |
-| `green-800` | Button backgrounds |
-| `green-600` | Primary accent |
-| `slate-900` | Gradient endpoint |
-| `white/90` | Header buttons |
+### 4. Sharing Flow
 
-### Component Variants (CVA)
+```
+User clicks WhatsApp share button
+  ↓
+handleShare() constructs URL
+  ↓
+const shareText = `Check out this ebook: ${title}\n\n${url}`;
+  ↓
+window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`);
+  ↓
+WhatsApp opens with pre-filled message
+```
 
-Button variants example:
+### Data Sources
+
+**Static Data (`bookData.ts`):**
 ```typescript
-const buttonVariants = cva("base-classes", {
-  variants: {
-    variant: {
-      default: "bg-primary text-primary-foreground",
-      destructive: "bg-destructive text-white",
-      outline: "border bg-background",
-      secondary: "bg-secondary",
-      ghost: "hover:bg-accent",
-      link: "text-primary underline-offset-4",
-    },
-    size: {
-      default: "h-9 px-4 py-2",
-      sm: "h-8 rounded-md px-3",
-      lg: "h-10 rounded-md px-6",
-      icon: "size-9 rounded-md",
-    },
-  },
-});
+export const bookPages: BookPage[] = [ /* 24 pages */ ];
+export const ebookMetadata = { title, description, author, ... };
+export const suggestedEbooks = [ /* Carousel items */ ];
+```
+
+**Props Flow:**
+```
+App (source of truth)
+  ↓ props
+FlipbookViewer
+  ↓ props
+PageSpread, ThumbnailSidebar, BottomToolbar, etc.
 ```
 
 ---
 
-## 🚀 Development Setup
+## 📱 Responsive Design Strategy
 
-### Prerequisites
+### Breakpoint System
 
-- **Node.js** ≥ 18.x
-- **npm** or **pnpm**
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd "PDF Flipbook UI Design"
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-The development server runs on **http://localhost:3000** with auto-open enabled.
-
-### Available Scripts
-
-| Script | Command | Description |
-|--------|---------|-------------|
-| `dev` | `vite` | Start development server |
-| `build` | `vite build` | Build for production |
-
-### Build Configuration
-
-Located in `vite.config.ts`:
+Uses a custom `useResponsive` hook:
 
 ```typescript
-export default defineConfig({
-  plugins: [react()],  // Uses @vitejs/plugin-react-swc
-  resolve: {
-    extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-  build: {
-    target: 'esnext',
-    outDir: 'build',
-  },
-  server: {
-    port: 3000,
-    open: true,
-  },
-});
+// src/hooks/useResponsive.ts
+export const useResponsive = () => {
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  
+  return {
+    isMobile: windowWidth < 768,
+    isTablet: windowWidth >= 768 && windowWidth < 1024,
+    isDesktop: windowWidth >= 1024,
+  };
+};
 ```
+
+### Responsive Patterns
+
+#### 1. **Mobile-First Layouts**
+
+Start with mobile design, enhance for larger screens:
+
+```typescript
+// Mobile (default)
+padding: isMobile ? '12px' : '16px'
+fontSize: isMobile ? '14px' : '16px'
+
+// Conditional rendering
+{!isMobile && <DesktopOnlyFeature />}
+{(isMobile || isTablet) && <MobileTabletFeature />}
+```
+
+#### 2. **Adaptive Page Modes**
+
+```typescript
+// Always single page on mobile
+const effectiveMode = isMobile ? true : isSinglePageMode;
+```
+
+#### 3. **Sidebar Behavior**
+
+- **Desktop**: Always visible sidebar (fixed position)
+- **Mobile/Tablet**: Overlay drawer (opened via menu button)
+
+```typescript
+{showMobileSidebar ? (
+  <ThumbnailSidebar isOpen={showSidebar} onClose={...} />  // Overlay
+) : (
+  <ThumbnailSidebar />  // Fixed
+)}
+```
+
+#### 4. **Navbar Adaptation**
+
+```typescript
+// Desktop: Show text + icon
+<button>
+  <Share2 />
+  {!isMobile && <span>Share</span>}
+</button>
+
+// Mobile: Icon only
+<button>
+  <Share2 />
+</button>
+```
+
+### Touch Optimization
+
+- **Minimum tap targets**: 44px x 44px
+- **Swipe gestures**: Carousel supports touch drag (Embla)
+- **Bottom sheets**: Login modal as bottom sheet on mobile
 
 ---
 
 ## 📝 Development Guidelines
 
-### File Naming Conventions
+### File Naming
 
-- **Components**: `PascalCase.tsx` (e.g., `FlipbookViewer.tsx`)
-- **Utilities**: `camelCase.ts` (e.g., `utils.ts`)
-- **Data files**: `camelCase.ts` (e.g., `bookData.ts`)
-- **Hooks**: `use-kebab-case.ts` (e.g., `use-mobile.ts`)
+- **Components**: `PascalCase.tsx` (`EbookDetailsView.tsx`)
+- **Hooks**: `camelCase.ts` (`useResponsive.ts`)
+- **Utils**: `camelCase.ts` (`utils.ts`)
+- **Data**: `camelCase.ts` (`bookData.ts`)
 
-### Component Guidelines
+### Component Structure
 
-1. **Use TypeScript interfaces** for props:
-   ```typescript
-   interface ComponentProps {
-     prop1: string;
-     prop2?: number;
-   }
-   ```
+```typescript
+// 1. Imports
+import { useState } from 'react';
+import { Share2, Download } from 'lucide-react';
 
-2. **Export named functions** (not default exports for reusable components):
-   ```typescript
-   export function MyComponent({ ... }: MyComponentProps) { }
-   ```
+// 2. Types/Interfaces
+interface MyComponentProps {
+  title: string;
+  onAction: () => void;
+}
 
-3. **Use the `cn()` utility** for conditional classes:
-   ```typescript
-   className={cn("base-classes", isActive && "active-classes")}
-   ```
+// 3. Component
+export function MyComponent({ title, onAction }: MyComponentProps) {
+  // 4. Hooks
+  const { isMobile } = useResponsive();
+  const [state, setState] = useState(false);
+  
+  // 5. Handlers
+  const handleClick = () => {
+    setState(true);
+    onAction();
+  };
+  
+  // 6. Render
+  return (
+    <div>
+      {/* JSX */}
+    </div>
+  );
+}
+```
 
-4. **Add data-slot attributes** for CSS targeting:
-   ```tsx
-   <button data-slot="button" ... />
-   ```
+### Styling Best Practices
+
+#### 1. **Inline Styles for Dynamic Values**
+
+Use inline styles when values depend on state/props:
+
+```typescript
+<div
+  style={{
+    width: isMobile ? '100%' : '768px',
+    padding: `${spacing}px`,
+    backgroundColor: isActive ? '#1e7145' : 'transparent',
+  }}
+>
+```
+
+#### 2. **Consistent Units**
+
+- Use `px` for precise sizing
+- Use `%` for responsive widths
+- Use `rem` for accessible font sizing (if needed)
+
+#### 3. **Z-Index Hierarchy**
+
+```
+Modals/Overlays: 100+
+Fixed Navbar: 50+
+Dropdowns: 40+
+Default: 1-10
+```
+
+### Animation Guidelines
+
+Use **Framer Motion** for smooth interactions:
+
+```typescript
+import { motion } from 'motion';
+
+<motion.button
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.97 }}
+  transition={{ duration: 0.2 }}
+>
+  Click Me
+</motion.button>
+```
 
 ### Icon Usage
 
-Use [Lucide React](https://lucide.dev/) for icons:
+**Lucide React** for consistent iconography:
 
 ```typescript
 import { ChevronLeft, ZoomIn, Share2 } from 'lucide-react';
 
-<ZoomIn className="w-5 h-5" />
+<ZoomIn style={{ width: 20, height: 20, color: '#fff' }} />
 ```
 
-### Adding New Pages/Content
+**Sizing:**
+- **Small**: 16px
+- **Default**: 20px
+- **Large**: 24px
 
-Modify `src/components/bookData.ts`:
+---
+
+## 🔐 Authentication Flow
+
+### Current Implementation (Mock)
+
+```typescript
+// App.tsx
+const handleLogin = (phone: string, otp: string) => {
+  // Mock validation (accepts any 6-digit OTP)
+  if (otp.length === 6) {
+    setIsLoggedIn(true);
+    setShowLoginModal(false);
+    setShowConfetti(true);
+    
+    setTimeout(() => setShowConfetti(false), 5000);
+  }
+};
+```
+
+### Login Modal Steps
+
+#### Step 1: Value Proposition
+
+- Displays ebook cover
+- Lists 3 key benefits
+- "Get Started" button
+
+#### Step 2: Phone Number Input
+
+- Country code dropdown (+91)
+- 10-digit phone input
+- "Send OTP" button (disabled until 10 digits entered)
+
+#### Step 3: OTP Verification
+
+- 6-digit OTP input boxes
+- Mock validation (any 6 digits)
+- "Verify OTP" button
+
+#### Step 4: Success
+
+- Checkmark icon
+- Success message
+- "Continue Reading" CTA (green button)
+
+### Future: Real Authentication
+
+Replace mock with actual backend:
+
+```typescript
+const handleLogin = async (phone: string, otp: string) => {
+  try {
+    const response = await fetch('/api/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone, otp }),
+    });
+    
+    if (response.ok) {
+      const { token } = await response.json();
+      localStorage.setItem('authToken', token);
+      setIsLoggedIn(true);
+    }
+  } catch (error) {
+    // Handle error
+  }
+};
+```
+
+---
+
+## 🚀 Development Workflow
+
+### Setup
+
+```bash
+# Install dependencies
+npm install
+
+# Start dev server (port 3000)
+npm run dev
+
+# Build for production
+npm run build
+```
+
+### Adding New Features
+
+#### 1. **Add a new page to flipbook**
+
+Edit `src/components/bookData.ts`:
 
 ```typescript
 export const bookPages: BookPage[] = [
   {
-    id: 1,
-    title: 'Page Title',
+    id: 25,
+    title: 'New Page Title',
     content: `Page content here...`,
-    imageUrl: 'optional-image-url',
-    bgColor: 'bg-gradient-to-br from-amber-50 to-orange-100',
+    bgColor: 'bg-gradient-to-br from-green-50 to-teal-100',
   },
-  // Add more pages...
+  // ...
 ];
 ```
 
----
+#### 2. **Add a new section to details page**
 
-## 🔧 Key Patterns & Conventions
-
-### Access Control Pattern
-
-Pages after index 3 are gated behind authentication:
+Edit `src/components/EbookDetailsView.tsx`:
 
 ```typescript
-const handlePageChange = (page: number): boolean => {
-  if (page >= 3 && !isLoggedIn) {
-    onLoginRequired();
-    return false;
-  }
-  setCurrentPage(page);
-  return true;
+{/* New Section */}
+<div style={{ padding: '32px 16px' }}>
+  <h2 style={{ fontSize: '24px', fontWeight: '700', color: 'white' }}>
+    New Section Title
+  </h2>
+  {/* Section content */}
+</div>
+```
+
+#### 3. **Customize colors**
+
+Update color variables throughout components:
+
+```typescript
+backgroundColor: '#1e7145',  // Primary green
+color: 'rgba(255, 255, 255, 0.7)',  // Text secondary
+```
+
+---
+
+## 🎨 Design Tokens Reference
+
+### Colors
+
+```typescript
+const colors = {
+  // Backgrounds
+  bgPrimaryDark: '#0a1f0f',
+  bgSecondaryDark: '#051208',
+  bgDeepDark: '#020a05',
+  
+  // Buttons
+  primaryGreen: '#1e7145',
+  whatsappGreen: '#25D366',
+  goldenAccent: '#d4a04a',
+  
+  // Text
+  textPrimary: 'white',
+  textSecondary: 'rgba(255, 255, 255, 0.7)',
+  textSubtle: 'rgba(255, 255, 255, 0.5)',
 };
 ```
 
-### SEO Implementation
+### Spacing
 
-The `EbookMetadata` component handles all SEO concerns:
-
-1. **Document title** - `document.title`
-2. **Meta tags** - description, keywords
-3. **Open Graph** - og:title, og:description, og:type
-4. **Twitter Cards** - twitter:card, twitter:title
-5. **JSON-LD** - Schema.org structured data for "Book" type
-6. **Hidden content** - Accessible content for screen readers and LLMs
-
-### Responsive Design
-
-Use Tailwind's responsive prefixes:
-```css
-className="w-full md:w-1/2 lg:w-1/3"
-```
-
-Mobile detection hook available:
 ```typescript
-import { useMobile } from './ui/use-mobile';
-
-const isMobile = useMobile();
+const spacing = {
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 48,
+};
 ```
 
----
+### Typography
 
-## 📜 Attributions
-
-This project uses:
-
-- **[shadcn/ui](https://ui.shadcn.com/)** - Component library under [MIT License](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)
-- **[Unsplash](https://unsplash.com)** - Photos under [Unsplash License](https://unsplash.com/license)
+```typescript
+const typography = {
+  h1: { fontSize: 28, fontWeight: 700 },
+  h2: { fontSize: 24, fontWeight: 700 },
+  h3: { fontSize: 20, fontWeight: 600 },
+  body: { fontSize: 15, fontWeight: 400 },
+  button: { fontSize: 16, fontWeight: 700 },
+};
+```
 
 ---
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Make your changes following the guidelines above
-4. Commit with descriptive messages: `git commit -m "feat: add new feature"`
-5. Push to your fork: `git push origin feature/my-feature`
-6. Open a Pull Request
+1. **Fork** the repository
+2. **Create** a feature branch: `git checkout -b feature/my-feature`
+3. **Follow** the guidelines above
+4. **Commit** with clear messages: `git commit -m "feat: add new carousel"`
+5. **Push** to your fork: `git push origin feature/my-feature`
+6. **Open** a Pull Request
 
-### Commit Message Format
+### Commit Conventions
 
-Use conventional commits:
-- `feat:` - New features
-- `fix:` - Bug fixes
-- `docs:` - Documentation changes
-- `style:` - Code style changes (formatting, etc.)
-- `refactor:` - Code refactoring
-- `test:` - Adding tests
-- `chore:` - Maintenance tasks
-
----
-
-## ❓ FAQ
-
-**Q: How do I add a new UI component?**
-A: Use the shadcn/ui CLI or copy from the [shadcn/ui repository](https://github.com/shadcn-ui/ui) and place in `src/components/ui/`.
-
-**Q: How do I modify the color scheme?**
-A: Update the CSS variables in `src/index.css` under the `:root` selector in the `@layer theme` block.
-
-**Q: How do I change access control?**
-A: Modify the page gate logic in `FlipbookViewer.tsx` in the `handlePageChange` function.
-
-**Q: How do I add real authentication?**
-A: Replace the mock login in `App.tsx`'s `handleLogin` function with your authentication service (e.g., Supabase, Firebase, Auth0).
+- `feat:` New features
+- `fix:` Bug fixes
+- `style:` UI/styling updates
+- `refactor:` Code restructuring
+- `docs:` Documentation changes
+- `chore:` Build/config changes
 
 ---
 
 ## 📞 Support
 
-For questions or issues, please open a GitHub issue with:
-- Clear description of the problem
-- Steps to reproduce
-- Expected vs actual behavior
-- Environment details (OS, Node version, browser)
+For questions or issues:
+- Open a GitHub issue
+- Provide clear reproduction steps
+- Include screenshots if UI-related
 
 ---
 
-*Happy coding! 🎉*
+**Happy Coding! 🚀**

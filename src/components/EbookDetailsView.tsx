@@ -203,19 +203,20 @@ export function EbookDetailsView({ onOpenEbook }: EbookDetailsViewProps) {
                         style={{
                             width: '100%',
                             maxWidth: '320px',
-                            padding: '14px 24px',
-                            backgroundColor: 'transparent',
-                            border: '2px solid rgba(255,255,255,0.25)',
-                            borderRadius: '8px',
+                            padding: '16px 24px',
+                            backgroundColor: '#1e7145',
+                            border: 'none',
+                            borderRadius: '10px',
                             color: 'white',
-                            fontWeight: '600',
-                            fontSize: '15px',
+                            fontWeight: '700',
+                            fontSize: '16px',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: '8px',
                             margin: '0 auto',
+                            boxShadow: '0 4px 12px rgba(30, 113, 69, 0.3)',
                         }}
                     >
                         Preview
