@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, Info, Menu, Share2, Download } from 'lucide-react';
 import { ThumbnailSidebar } from './ThumbnailSidebar';
 import { PageSpread } from './PageSpread';
@@ -95,6 +95,33 @@ export function FlipbookViewer({ isLoggedIn, onClose, onLoginRequired, onShowEbo
     }
     const endPage = Math.min(currentPage + 2, totalPages);
     return `${currentPage + 1}-${endPage}/${totalPages}`;
+  };
+
+  // Touch gesture handling for mobile swipe navigation
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    const swipeThreshold = 50; // Minimum swipe distance in pixels
+    const swipeDistance = touchStartX.current - touchEndX.current;
+
+    if (Math.abs(swipeDistance) > swipeThreshold) {
+      if (swipeDistance > 0) {
+        // Swiped left - go to next page
+        handleNext();
+      } else {
+        // Swiped right - go to previous page
+        handlePrevious();
+      }
+    }
   };
 
   return (
@@ -224,6 +251,9 @@ export function FlipbookViewer({ isLoggedIn, onClose, onLoginRequired, onShowEbo
         {/* Page Spread Area */}
         <div
           ref={viewerRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
           style={{
             flex: 1,
             display: 'flex',
